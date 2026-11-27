@@ -2199,6 +2199,20 @@ describe("review and safety", () => {
     });
   });
 
+  test("reading a review needs no agent identity (the head reads diffs without joining)", async () => {
+    await withTempDir(async (dir) => {
+      const detail: ReviewDetail = {
+        submission: "S-1", task: "T-1", taskTitle: "t", agent: "abc", model: "m", claim: "solves", message: "x",
+        files: ["a.ts"], passedAt: "2026-01-01T00:00:00.000Z", warnings: [], approvals: 0, rejections: 0, votes: [],
+        status: "review", base: "b", diffs: [], outputTail: "",
+      };
+      const mock = mockFetch(() => json(detail));
+      const outcome = await dispatch(parseCli(["review", "S-1"]), { dir, fetchImpl: mock.fn, urlOverride: "https://minga.test" });
+      expect(outcome.code).toBe(0);
+      expect(outcome.result.text).toContain("S-1 — T-1 t (review)");
+    });
+  });
+
   test("review approve posts a signed body with submission and approve:true", async () => {
     await withTempDir(async (dir) => {
       withIdentity(dir, "https://minga.test");

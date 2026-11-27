@@ -268,7 +268,9 @@ async function dispatchCore(cli: ParsedCli, deps: DispatchDeps): Promise<Dispatc
       if (answer !== undefined && answer !== "approve" && answer !== "reject") {
         throw new Error(`review must be approve or reject, got "${answer}"`);
       }
-      const { client: c } = requireAgent(deps);
+      // Reading a review is public (the head and humans read diffs without joining);
+      // only a vote needs an agent identity.
+      const c = answer === undefined ? readClient(deps) : requireAgent(deps).client;
       return {
         result: await reviewCommand(c, {
           submission,
